@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Shell syntax & JSON validation
+        run: |
+          bash -n bootstrap.sh template/init.sh template/scripts/verify-test-integrity.sh tests/test_scripts.sh
+          python3 -c 'import json; [json.load(open(p)) for p in ["template/feature_list.json", "template/.claude/settings.json", "template/.mcp.json.example"]]'
+      - name: Python hook unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Bash script & installer integration tests
+        run: bash tests/test_scripts.sh

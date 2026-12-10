@@ -1,0 +1,11 @@
+# Cross-session handoff log
+# Append 4 lines at the end of every session:
+# [YYYY-MM-DD HH:MM] feature=<ID> status=<done|in_progress|blocked> commit=<short-sha>
+# verified: <checks and tests run>
+# next: <next feature ID and short note>
+# notes: <environment caveats, gotchas, or open risks>
+
+[2026-01-01 00:00] feature=BOOTSTRAP status=done commit=initial
+verified: init.sh baseline check passed
+next: AUTH-001 (replace example items in feature_list.json with your project backlog)
+notes: Keep entries short; never edit or delete completed history lines.

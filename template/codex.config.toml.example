@@ -1,0 +1,10 @@
+# Copy relevant lines into ~/.codex/config.toml (OpenAI Codex CLI)
+# Separate sandbox boundary from human approval policy:
+
+# Restrict file writes to the current workspace/worktree directory
+# Options: "read-only" | "workspace-write" | "danger-full-access"
+sandbox_mode = "workspace-write"
+
+# Ask for approval only when attempting actions outside the sandbox or high-risk operations
+# Common values: "on-request" | "never"
+approval_policy = "on-request"

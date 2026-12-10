@@ -1,0 +1,24 @@
+[
+  {
+    "id": "AUTH-001",
+    "category": "functional",
+    "description": "Valid email and password login returns an active session cookie",
+    "steps": [
+      "Start the local server and open /login",
+      "Submit the login form with test credentials",
+      "Verify HTTP 200 and Set-Cookie includes the HttpOnly flag",
+      "Reload /dashboard and confirm the session persists"
+    ],
+    "passes": false
+  },
+  {
+    "id": "AUTH-002",
+    "category": "security",
+    "description": "Five consecutive failed logins trigger temporary rate limiting with HTTP 429",
+    "steps": [
+      "Send 5 POST /api/login requests with an invalid password",
+      "Verify the 6th request returns HTTP 429 with a Retry-After header"
+    ],
+    "passes": false
+  }
+]
