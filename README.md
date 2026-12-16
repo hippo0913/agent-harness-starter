@@ -5,7 +5,7 @@
 
 Drop-in starter files and guardrails for Git repositories used with coding agents (Claude Code, OpenAI Codex CLI, and similar tools). Zero third-party dependencies: pure Bash, Python 3.10+ standard library, and `jq`.
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Engineering Notes Series](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_campaign=agent-harness-starter)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Engineering Notes Series](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-starter)
 
 ---
 
@@ -13,12 +13,19 @@ Drop-in starter files and guardrails for Git repositories used with coding agent
 
 Stuffing 500 lines of prose into a root prompt file does not stop a coding agent from running destructive shell commands, rewriting acceptance criteria, or claiming a task is done before checks pass.
 
-This repository packages the minimal four-layer guardrail loop described in the [Agent Harness Engineering Notes](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_campaign=agent-harness-starter) into files you can install into an existing Git repository in under a minute:
+This repository packages the minimal four-layer guardrail loop described in the [Agent Harness Engineering Notes](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-starter) into files you can install into an existing Git repository in under a minute:
 
 1. **Compact rules index** (`AGENTS.md` under 50 lines + `CLAUDE.md` wrapper + `ARCHITECTURE.md` 6-layer dependency spec).
 2. **Disk-backed session state** (`feature_list.json`, `claude-progress.txt`, and an idempotent `init.sh` smoke script).
 3. **OS sandbox & deterministic hooks** (`.claude/settings.json`, `PreToolUse` command guard with `exit 2` remediation feedback, and a `Stop` schema/lint gate with loop protection).
 4. **Anti-reward-hacking test lock** (`scripts/verify-test-integrity.sh` using external SHA-256 manifests).
+
+```mermaid
+flowchart LR
+    R["1. Rules: AGENTS.md + ARCHITECTURE.md"] --> S["2. State: init.sh + feature_list.json"]
+    S --> H["3. Sandbox & Hooks: PreToolUse + Stop Gate"]
+    H --> E["4. Eval Guard: External SHA-256 Test Lock"]
+```
 
 ---
 
@@ -62,9 +69,11 @@ agent-harness-starter/
 
 ## Quickstart
 
-### 1. Preview what will be installed (no files modified)
+### 1. Clone & preview what will be installed (no files modified)
 
 ```bash
+git clone https://github.com/hippo0913/agent-harness-starter.git
+cd agent-harness-starter
 ./bootstrap.sh --target /path/to/your-repo --dry-run
 ```
 
@@ -162,13 +171,15 @@ bash tests/test_scripts.sh
 
 ## Companion Blog Series
 
-This starter repository is extracted directly from the 5-post Agent Harness engineering series on `hippo0913.com`:
+This starter repository is extracted directly from the 5-post Agent Harness engineering series on **[Hippo's Tech Blog](https://hippo0913.com/en/?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-starter)** (available in 8 languages):
 
-- **Series Index**: [Agent Harness Engineering Notes: Series Index](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_campaign=agent-harness-starter)
-- **#1 Setup**: [Agent Harness Setup: Rules, Sandboxes, and Hooks](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/01-harness-architecture-and-setup-handbook/?utm_source=github&utm_campaign=agent-harness-starter)
-- **#2 Workflow**: [Agent Harness Workflows: Handoffs to Multi-Agent](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/02-harness-daily-workflow-and-usage-tutorial/?utm_source=github&utm_campaign=agent-harness-starter)
-- **#3 Tuning & Evals**: [Agent Harness Tuning: Context, Evals & Anti-Cheating](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/03-harness-optimization-and-evals-guide/?utm_source=github&utm_campaign=agent-harness-starter)
-- **#4 Field Lessons**: [Agent Harness Pitfalls: Field Lessons & Trade-Offs](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/04-harness-field-notes-pitfalls-and-lessons/?utm_source=github&utm_campaign=agent-harness-starter)
+- **Series Index**: [Agent Harness Engineering Notes: Series Index](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-starter)
+- **#1 Setup**: [Agent Harness Setup: Rules, Sandboxes, and Hooks](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/01-harness-architecture-and-setup-handbook/?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-starter)
+- **#2 Workflow**: [Agent Harness Workflows: Handoffs to Multi-Agent](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/02-harness-daily-workflow-and-usage-tutorial/?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-starter)
+- **#3 Tuning & Evals**: [Agent Harness Tuning: Context, Evals & Anti-Cheating](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/03-harness-optimization-and-evals-guide/?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-starter)
+- **#4 Field Lessons**: [Agent Harness Pitfalls: Field Lessons & Trade-Offs](https://hippo0913.com/en/2026/12/10/ai-tools/harness-engineering/04-harness-field-notes-pitfalls-and-lessons/?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-starter)
+- [Also check out `agy-multi-session-kit`](https://github.com/hippo0913/agy-multi-session-kit) — Zero-dependency multi-session guardrail toolkit for Google Antigravity (`agy` CLI)
+- [Also check out `ubuntu-dev-workstation-kit`](https://github.com/hippo0913/ubuntu-dev-workstation-kit) — Modular Ubuntu 22.04 / 24.04 GNOME & classic Vim 9 config kit with `--dry-run` and `--restore`
 
 ---
 

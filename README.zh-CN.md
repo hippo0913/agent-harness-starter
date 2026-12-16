@@ -5,7 +5,7 @@
 
 面向 Coding Agent（Claude Code、OpenAI Codex CLI 等）的 Git 仓库最小护栏模板与安装脚本。零第三方依赖：仅使用纯 Bash、Python 3.10+ 标准库和 `jq`。
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Agent Harness 工程化笔记系列](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_campaign=agent-harness-starter)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Agent Harness 工程化笔记系列](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_medium=readme_zh&utm_campaign=agent-harness-starter)
 
 ---
 
@@ -13,12 +13,19 @@
 
 往仓库根目录塞一份 500 行的提示词，拦不住 Coding Agent 执行破坏性命令，也挡不住它悄悄改松测试断言或未验先交。
 
-本仓库将 [Agent Harness 工程化笔记系列](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_campaign=agent-harness-starter) 中的四层最小闭环整理为可直接装入现有 Git 仓库的模板文件：
+本仓库将 [Agent Harness 工程化笔记系列](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_medium=readme_zh&utm_campaign=agent-harness-starter) 中的四层最小闭环整理为可直接装入现有 Git 仓库的模板文件：
 
 1. **精简规则索引**：50 行以内的 `AGENTS.md`、`CLAUDE.md` 薄包装，以及 6 层单向依赖说明 `ARCHITECTURE.md`。
 2. **落盘状态与交接**：`feature_list.json` 结构化验收清单、`claude-progress.txt` 跨会话交接日志，以及幂等的 `init.sh` 基线冒烟脚本。
 3. **OS 沙箱与确定性 Hooks**：`.claude/settings.json`（关闭无沙箱降级）、`PreToolUse` 高危命令拦截（`exit 2` + `stderr` 修复建议），以及带防死循环保护的 `Stop` 收尾校验。
 4. **测试目录防篡改脚本**：`scripts/verify-test-integrity.sh`，通过外部 SHA-256 清单检测奖励作弊（Reward Hacking）。
+
+```mermaid
+flowchart LR
+    R["1. 规则层: AGENTS.md + ARCHITECTURE.md"] --> S["2. 状态层: init.sh + feature_list.json"]
+    S --> H["3. 沙箱与 Hooks: PreToolUse + Stop 门禁"]
+    H --> E["4. 防作弊校验: 外部 SHA-256 测试锁"]
+```
 
 ---
 
@@ -62,9 +69,11 @@ agent-harness-starter/
 
 ## 快速上手
 
-### 1. 先预演安装内容（不写任何文件）
+### 1. 克隆仓库并预演安装内容（不写任何文件）
 
 ```bash
+git clone https://github.com/hippo0913/agent-harness-starter.git
+cd agent-harness-starter
 ./bootstrap.sh --target /path/to/your-repo --dry-run
 ```
 
@@ -161,13 +170,15 @@ bash tests/test_scripts.sh
 
 ## 配套系列文章
 
-本仓库所有配置与脚本均提取自 `hippo0913.com` 上的 5 篇 Agent Harness 工程化笔记：
+本仓库所有配置与脚本均提取自 **[小河马的博客](https://hippo0913.com/?utm_source=github&utm_medium=readme_zh&utm_campaign=agent-harness-starter)**（支持 8 语种）上的 5 篇 Agent Harness 工程化笔记：
 
-- **系列目录**：[Agent Harness 工程化笔记 · 目录](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_campaign=agent-harness-starter)
-- **#1 搭建手册**：[Agent Harness 搭建手册：规则目录、沙箱与 Hooks 最小闭环](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/01-harness-architecture-and-setup-handbook/?utm_source=github&utm_campaign=agent-harness-starter)
-- **#2 使用教程**：[Agent Harness 使用教程：从单会话交接到多 Agent 实战](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/02-harness-daily-workflow-and-usage-tutorial/?utm_source=github&utm_campaign=agent-harness-starter)
-- **#3 优化指南**：[Agent Harness 优化指南：上下文预算、Evals 与反作弊](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/03-harness-optimization-and-evals-guide/?utm_source=github&utm_campaign=agent-harness-starter)
-- **#4 避坑笔记**：[Agent Harness 避坑笔记：大厂复盘里最值钱的几条经验](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/04-harness-field-notes-pitfalls-and-lessons/?utm_source=github&utm_campaign=agent-harness-starter)
+- **系列目录**：[Agent Harness 工程化笔记 · 目录](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/harness-engineering-series-index/?utm_source=github&utm_medium=readme_zh&utm_campaign=agent-harness-starter)
+- **#1 搭建手册**：[Agent Harness 搭建手册：规则目录、沙箱与 Hooks 最小闭环](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/01-harness-architecture-and-setup-handbook/?utm_source=github&utm_medium=readme_zh&utm_campaign=agent-harness-starter)
+- **#2 使用教程**：[Agent Harness 使用教程：从单会话交接到多 Agent 实战](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/02-harness-daily-workflow-and-usage-tutorial/?utm_source=github&utm_medium=readme_zh&utm_campaign=agent-harness-starter)
+- **#3 优化指南**：[Agent Harness 优化指南：上下文预算、Evals 与反作弊](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/03-harness-optimization-and-evals-guide/?utm_source=github&utm_medium=readme_zh&utm_campaign=agent-harness-starter)
+- **#4 避坑笔记**：[Agent Harness 避坑笔记：大厂复盘里最值钱的几条经验](https://hippo0913.com/2026/12/10/ai-tools/harness-engineering/04-harness-field-notes-pitfalls-and-lessons/?utm_source=github&utm_medium=readme_zh&utm_campaign=agent-harness-starter)
+- [配套开源项目：`agy-multi-session-kit`](https://github.com/hippo0913/agy-multi-session-kit) — 面向 Google Antigravity（`agy` CLI）的零依赖多会话工程化套件
+- [配套开源项目：`ubuntu-dev-workstation-kit`](https://github.com/hippo0913/ubuntu-dev-workstation-kit) — Ubuntu 22.04 / 24.04 GNOME 与经典 Vim 9 模块化配置套件（支持 `--dry-run` 与 `--restore`）
 
 ---
 
