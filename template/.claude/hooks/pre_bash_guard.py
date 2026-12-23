@@ -31,8 +31,16 @@ BLOCKED_PATTERNS: list[tuple[re.Pattern[str], str]] = [
         "git reset --hard is blocked. Use 'git checkout -- <file>' to revert specific files safely.",
     ),
     (
-        re.compile(r"(?:>|tee\s+|sed\s+-i|truncate\b).*feature_list\.json"),
-        "Overwriting feature_list.json via shell is blocked. Use the Edit tool to flip only 'passes' after verification.",
+        re.compile(r"\bgit\s+clean\b.*(?:-[a-zA-Z]*f[a-zA-Z]*\b|--force\b)"),
+        "git clean -f is blocked because it permanently deletes untracked files. Preview with 'git clean -n' first.",
+    ),
+    (
+        re.compile(r"\b(?:curl|wget)\b[^|;\n]*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b"),
+        "Piping remote scripts directly into a shell is blocked. Download and inspect the script before executing.",
+    ),
+    (
+        re.compile(r"(?:>|tee\s+|sed\s+-i|truncate\b|\bmv\b|\bcp\b|\brm\b).*feature_list\.json"),
+        "Modifying or deleting feature_list.json via shell is blocked. Use the Edit tool to flip only 'passes' after verification.",
     ),
 ]
 

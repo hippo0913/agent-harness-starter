@@ -30,6 +30,7 @@ def check_feature_contract(path: Path) -> str | None:
     if not isinstance(data, list) or not data:
         return "feature_list.json must be a non-empty JSON array."
 
+    seen_ids: set[str] = set()
     for idx, item in enumerate(data):
         if not isinstance(item, dict) or not REQUIRED_KEYS.issubset(item):
             return f"feature_list.json item #{idx} is missing required keys: {sorted(REQUIRED_KEYS)}"
@@ -37,6 +38,10 @@ def check_feature_contract(path: Path) -> str | None:
             val = item.get(key)
             if not isinstance(val, str) or not val.strip():
                 return f"feature_list.json item #{idx} '{key}' must be a non-empty string."
+        item_id = item["id"].strip()
+        if item_id in seen_ids:
+            return f"feature_list.json has duplicate id '{item_id}' at item #{idx}."
+        seen_ids.add(item_id)
         steps = item.get("steps")
         if not isinstance(steps, list) or not steps or not all(isinstance(s, str) and s.strip() for s in steps):
             return f"feature_list.json item #{idx} 'steps' must be a non-empty list of strings."
